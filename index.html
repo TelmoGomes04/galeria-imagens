@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Galeria Automática</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    max-height: 300px;
+}
+</style>
+</head>
+<body>
+
+<h1>Galeria de Imagens</h1>
+
+<table id="tabela"></table>
+
+<script>
+const usuario = "TelmoGomes04";
+const repositorio = "galeria-imagens";
+const pasta = "img";
+const colunas = 3;
+
+const url = `https://api.github.com/repos/${usuario}/${repositorio}/contents/${pasta}`;
+
+fetch(url)
+    .then(res => res.json())
+    .then(arquivos => {
+        const tabela = document.getElementById("tabela");
+        let linha;
+
+        arquivos
+            .filter(arq => arq.type === "file" && arq.name.match(/\.(jpg|jpeg|png|webp|gif)$/i))
+            .forEach((arq, index) => {
+                if (index % colunas === 0) {
+                    linha = tabela.insertRow();
+                }
+                const celula = linha.insertCell();
+                celula.innerHTML = `<img src="${arq.download_url}" alt="${arq.name}">`;
+            });
+    })
+    .catch(err => {
+        document.body.innerHTML += "<p>Erro ao carregar imagens.</p>";
+        console.error(err);
+    });
+</script>
+
+</body>
+</html>
